@@ -685,7 +685,10 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID reserved) {
     }
     g_read = (ReadFn)(void *)GetProcAddress(ntdll, "NtReadFile");
     if (!g_read) return TRUE;
-    int streamed = watch_reads(GetModuleHandleW(NULL)), tables = watch_reads(GetModuleHandleW(L"kernelbase.dll"));
+    /* Larp reads the streamed data in its program file. The native engine (Hustler) has only a small program file: there
+     * the same code is in hustler_game.dll, which is loaded before the mods. */
+    HMODULE native = GetModuleHandleW(L"hustler_game.dll");
+    int streamed = watch_reads(native ? native : GetModuleHandleW(NULL)), tables = watch_reads(GetModuleHandleW(L"kernelbase.dll"));
     /* should the graphics card stop, Larp then writes in logs\play.log the command it stopped at; nothing else changes */
     SetEnvironmentVariableW(L"LARP_D3D12_DRED", L"1");
     say("ready (streamed reads: %s, table reads: %s)", streamed ? "yes" : "NO", tables ? "yes" : "NO");
